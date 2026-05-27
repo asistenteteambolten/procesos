@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Procesos RE">
+<meta name="theme-color" content="#0f0f0f">
+<title>Procesos Inmobiliarios</title>
+<style>
+:root{--bg:#0f0f0f;--bg2:#1a1a1a;--bg3:#242424;--bg4:#2e2e2e;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.16);--text:#f0f0f0;--text2:#999;--text3:#666;--accent:#e8d5a3;--accent2:#c4a96b;--green:#4caf7d;--green-bg:rgba(76,175,125,0.12);--yellow:#f0c060;--yellow-bg:rgba(240,192,96,0.12);--red:#e05555;--red-bg:rgba(224,85,85,0.12);--blue:#6ab0e8;--radius:12px;--radius-sm:8px;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px}
+body{display:flex;flex-direction:column;min-height:100vh}
+
+/* DESKTOP LAYOUT */
+.app-shell{display:flex;flex-direction:column;max-width:600px;margin:0 auto;width:100%;min-height:100vh;position:relative}
+@media(min-width:700px){
+  body{background:#111}
+  .app-shell{border-left:0.5px solid var(--border);border-right:0.5px solid var(--border);box-shadow:0 0 60px rgba(0,0,0,.5)}
+  .topbar{border-radius:0}
+}
+
+.topbar{padding:16px 20px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:18px;font-weight:700;color:var(--text);letter-spacing:-0.4px}
+.topbar-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.bottom-nav{display:flex;background:var(--bg2);border-top:0.5px solid var(--border);position:sticky;bottom:0;z-index:50}
+.bnav-btn{flex:1;padding:10px 4px 14px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:10px;font-family:var(--font);transition:color .15s;position:relative}
+.bnav-btn.active{color:var(--accent)}
+.bnav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bnav-badge{position:absolute;top:6px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+
+.screen{display:none;flex:1;overflow-y:auto;padding-bottom:20px}
+.screen.active{display:block}
+
+/* BANNER */
+.overdue-banner{margin:10px 16px 0;background:var(--red-bg);border:0.5px solid rgba(224,85,85,0.3);border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.overdue-banner span{font-size:13px;color:var(--red);flex:1}
+
+.section-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);padding:18px 20px 8px}
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);margin:0 16px 8px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background .12s}
+.card:hover{background:var(--bg3)}
+.card:active{background:var(--bg4)}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.card-body{flex:1;min-width:0}
+.card-title{font-size:14px;font-weight:500;color:var(--text)}
+.card-sub{font-size:12px;color:var(--text2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-yellow{background:var(--yellow-bg);color:var(--yellow)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-gray{background:var(--bg3);color:var(--text2)}
+.badge-accent{background:rgba(232,213,163,0.15);color:var(--accent)}
+.prog-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-family:var(--font);cursor:pointer;border:0.5px solid var(--border2);background:var(--bg3);color:var(--text);transition:background .1s}
+.btn:hover{background:var(--bg4)}
+.btn-primary{background:var(--accent);color:#0f0f0f;border-color:transparent;font-weight:600}
+.btn-primary:hover{background:var(--accent2)}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:7px 12px;font-size:12px}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:rgba(224,85,85,0.2)}
+
+.input-wrap{margin-bottom:14px}
+.input-label{font-size:12px;color:var(--text2);margin-bottom:6px;display:block;font-weight:500}
+input[type=text],input[type=number],select{width:100%;padding:11px 14px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:14px;font-family:var(--font);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s}
+input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--accent)}
+input::placeholder{color:var(--text3)}
+
+.back-btn{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:14px;cursor:pointer;padding:14px 20px 10px;background:none;border:none;font-family:var(--font)}
+.back-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+.cl-header{padding:0 20px 16px;border-bottom:0.5px solid var(--border);margin-bottom:4px}
+.cl-header-title{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-0.4px}
+.cl-header-sub{font-size:13px;color:var(--text2);margin-top:3px}
+.cl-stats{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+/* PARTES - vendedores/compradores */
+.partes-block{background:var(--bg3);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px}
+.partes-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:8px}
+.parte-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.parte-row input{flex:1;padding:8px 12px;font-size:13px}
+.parte-row .btn-remove{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px;flex-shrink:0;font-size:16px}
+.add-parte-btn{background:none;border:0.5px dashed var(--border2);border-radius:var(--radius-sm);padding:7px 12px;color:var(--text3);font-size:12px;cursor:pointer;width:100%;font-family:var(--font);transition:all .1s}
+.add-parte-btn:hover{color:var(--accent);border-color:var(--accent)}
+
+.sec-group{border-top:0.5px solid var(--border);margin-top:16px}
+.sec-group:first-child{border-top:none;margin-top:0}
+.sec-title{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text3);padding:14px 20px 8px}
+.step-item{margin:0 16px 6px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .2s}
+.step-item.done{border-color:rgba(76,175,125,0.25)}
+.step-item.pending{border-color:rgba(240,192,96,0.25)}
+.step-item.skip{opacity:.5}
+.step-main{padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--text3);flex-shrink:0;transition:all .2s}
+.step-num.done{background:var(--green-bg);color:var(--green)}
+.step-num.pending{background:var(--yellow-bg);color:var(--yellow)}
+.step-text{flex:1;font-size:13px;line-height:1.5;color:var(--text)}
+.step-text.done{text-decoration:line-through;color:var(--text3)}
+.step-actions{display:flex;gap:6px;padding:0 14px 12px 48px;flex-wrap:wrap}
+.step-act-btn{padding:5px 11px;font-size:12px;font-family:var(--font);border-radius:20px;border:0.5px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .12s}
+.step-act-btn:hover{background:var(--bg4)}
+.step-act-btn.active-done{background:var(--green-bg);color:var(--green);border-color:rgba(76,175,125,0.3)}
+.step-act-btn.active-pend{background:var(--yellow-bg);color:var(--yellow);border-color:rgba(240,192,96,0.3)}
+.step-act-btn.active-skip{background:var(--bg4);color:var(--text3);border-color:transparent}
+.step-note-area{padding:0 14px 10px 48px}
+.step-note-area input{font-size:12px;padding:7px 10px;background:var(--bg3)}
+
+.snooze-panel{display:none;padding:10px 14px 14px 48px;background:rgba(240,192,96,0.05);border-top:0.5px solid rgba(240,192,96,0.15)}
+.snooze-panel.open{display:block}
+.snooze-title{font-size:11px;color:var(--yellow);margin-bottom:8px;font-weight:600}
+.snooze-input-wrap{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.snooze-input-wrap input{width:64px;text-align:center;padding:7px 8px}
+.snooze-input-wrap span{font-size:12px;color:var(--text2)}
+.snooze-presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.snooze-preset{padding:5px 11px;font-size:12px;border-radius:20px;border:0.5px solid rgba(240,192,96,0.25);background:transparent;color:var(--yellow);cursor:pointer;font-family:var(--font);transition:background .1s}
+.snooze-preset:hover{background:var(--yellow-bg)}
+.snooze-date-preview{font-size:11px;color:var(--text2);margin-bottom:10px;min-height:16px;font-weight:500}
+
+.empty{text-align:center;padding:60px 30px 40px;color:var(--text3)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty p{font-size:14px;line-height:1.6}
+
+.reminder-item{display:flex;align-items:flex-start;gap:12px;padding:13px 20px;border-bottom:0.5px solid var(--border);cursor:pointer;transition:background .1s}
+.reminder-item:hover{background:var(--bg2)}
+.reminder-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.reminder-body{flex:1}
+.reminder-prop{font-size:13px;font-weight:600;color:var(--text)}
+.reminder-step{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.4}
+.reminder-when{font-size:11px;margin-top:4px;font-weight:600}
+
+.new-form{padding:0 20px}
+
+.loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px 20px;color:var(--text3);font-size:13px}
+.spinner{width:18px;height:18px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.user-pill{padding:5px 14px;background:var(--bg3);border-radius:20px;font-size:12px;color:var(--accent);border:0.5px solid var(--border2);cursor:pointer;font-weight:600;transition:background .1s}
+.user-pill:hover{background:var(--bg4)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--bg2);border-radius:var(--radius) var(--radius) 0 0;border-top:0.5px solid var(--border2);padding:20px 20px 40px;width:100%;max-width:600px;margin:0 auto;transform:translateY(30px);transition:transform .2s}
+.modal-overlay.open .modal-box{transform:translateY(0)}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.modal-close-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+
+.sheet-status{display:flex;align-items:center;gap:6px;font-size:11px;padding:6px 16px;color:var(--text3)}
+.sheet-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sheet-dot.error{background:var(--red)}
+.sheet-dot.loading{background:var(--yellow);animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:10px 18px;font-size:13px;color:var(--text);z-index:300;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}
+.stat-box{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;color:var(--text)}
+.stat-lbl{font-size:10px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+
+.partes-display{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.parte-chip{background:var(--bg3);border:0.5px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--text2)}
+.parte-chip.v{border-color:rgba(76,175,125,0.3);color:var(--green)}
+.parte-chip.c{border-color:rgba(106,176,232,0.3);color:var(--blue)}
+
+.divider{height:0.5px;background:var(--border);margin:16px 0}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+<div class="topbar">
+  <div><div class="topbar-title">Procesos RE</div><div class="topbar-sub" id="topbar-sub">Gestión de checklists</div></div>
+  <div class="user-pill" id="user-pill" onclick="showUserModal()">···</div>
+</div>
+
+<div class="screen active" id="screen-home">
+  <div class="sheet-status"><div class="sheet-dot loading" id="sheet-dot"></div><span id="sheet-status-txt">Sincronizando plantillas...</span></div>
+  <div id="home-content"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+</div>
+<div class="screen" id="screen-active"><div id="active-content"></div></div>
+<div class="screen" id="screen-reminders"><div id="reminders-content"></div></div>
+<div class="screen" id="screen-prev"><div id="prev-content"></div></div>
+<div class="screen" id="screen-new">
+  <button class="back-btn" onclick="goBack()"><svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg>volver</button>
+  <div class="new-form" id="new-form-content"></div>
+</div>
+<div class="screen" id="screen-checklist">
+  <button class="back-btn" onclick="goBack()"><svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg>volver</button>
+  <div id="cl-content"></div>
+</div>
+
+<div class="bottom-nav">
+  <button class="bnav-btn active" id="bnav-home" onclick="showTab('home')">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Procesos
+  </button>
+  <button class="bnav-btn" id="bnav-active" onclick="showTab('active')">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>En curso
+  </button>
+  <button class="bnav-btn" id="bnav-reminders" onclick="showTab('reminders')">
+    <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Avisos
+  </button>
+  <button class="bnav-btn" id="bnav-prev" onclick="showTab('prev')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>Anteriores
+  </button>
+</div>
+
+</div><!-- app-shell -->
+
+<!-- USER MODAL -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal-box">
+    <div class="modal-close-row">
+      <div class="modal-title">Tu perfil</div>
+      <button class="btn btn-sm" onclick="closeModal('user-modal')">cerrar</button>
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">Tu nombre (para identificarte)</label>
+      <input type="text" id="user-name-input" placeholder="Ej: Lu, Fer...">
+    </div>
+    <p style="font-size:12px;color:var(--text3);margin-bottom:16px">Este nombre se guarda en este dispositivo y aparece en los checklists que crees.</p>
+    <button class="btn btn-primary btn-full" onclick="saveUser()">Guardar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbyaWiHqks_QmtJbKYcgCRtyd-lYCqwL65hf26rbvjv3x1RYuFP58umdA-wpC2fzql-X/exec';
+const META={
+  captacion:{icon:'🏠',label:'Captación',color:'#1a2e1a',accent:'#4caf7d'},
+  escrituracion:{icon:'📜',label:'Escrituración',color:'#2e2a1a',accent:'#f0c060'},
+  reserva:{icon:'📋',label:'Reserva',color:'#1a1e2e',accent:'#6ab0e8'},
+  referido:{icon:'👥',label:'Referido',color:'#2e1a2a',accent:'#d08ec0'},
+  modificacion:{icon:'📉',label:'Modificación de Valor',color:'#2e1a1a',accent:'#e05555'}
+};
+const FERIADOS=['2025-01-01','2025-03-24','2025-04-02','2025-04-18','2025-05-01','2025-05-25','2025-06-20','2025-07-09','2025-08-17','2025-10-12','2025-11-20','2025-12-08','2025-12-25','2026-01-01','2026-03-24','2026-04-02','2026-04-03','2026-05-01','2026-05-25','2026-06-19','2026-07-09','2026-08-17','2026-10-12','2026-11-20','2026-12-08','2026-12-25'];
+
+// STATE
+let APP={user:null,templates:{},prevTab:'home',currentInstId:null};
+let shared=[];// shared instances (stored in window.storage shared)
+
+// ── STORAGE ──────────────────────────────────────────────────────────────
+// User stored in localStorage (per-device identity)
+// Instances stored in window.storage shared (cross-device sync)
+
+function loadUser(){
+  try{
+    const u=localStorage.getItem('re_user_v3');
+    if(u)APP.user=JSON.parse(u);
+  }catch(e){}
+}
+function saveUserLocal(){
+  try{localStorage.setItem('re_user_v3',JSON.stringify(APP.user));}catch(e){}
+}
+async function loadShared(){
+  try{const s=await window.storage.get('re_shared_v3',true);if(s&&s.value)shared=JSON.parse(s.value);}catch(e){}
+}
+async function saveShared(){
+  try{await window.storage.set('re_shared_v3',JSON.stringify(shared),true);}catch(e){}
+}
+
+async function init(){
+  loadUser();
+  updateUserPill();
+  if(!APP.user)showUserModal(true);
+  await Promise.all([loadShared(),fetchTemplates()]);
+  renderAll();
+  checkOverdueBanner();
+}
+
+// ── GOOGLE SHEETS ─────────────────────────────────────────────────────────
+function setSheetStatus(st,txt){
+  document.getElementById('sheet-dot').className='sheet-dot'+(st==='loading'?' loading':st==='error'?' error':'');
+  document.getElementById('sheet-status-txt').textContent=txt;
+}
+async function fetchTemplates(){
+  setSheetStatus('loading','Sincronizando con Google Sheets...');
+  APP.templates=getEmbedded();
+  try{
+    const r=await fetch(APPS_SCRIPT_URL);
+    if(!r.ok)throw new Error('fail');
+    const data=await r.json();
+    let ok=0;
+    Object.entries(data).forEach(([key,sections])=>{
+      if(META[key]&&sections&&sections.length){
+        APP.templates[key]={...META[key],key,sections};
+        ok++;
+      }
+    });
+    setSheetStatus(ok?'ok':'error',ok?`${ok} plantilla${ok>1?'s':''} sincronizada${ok>1?'s':''} desde Google Sheets`:'Sin datos del Sheet — usando plantillas locales');
+  }catch(e){setSheetStatus('error','Sin acceso al Sheet — usando plantillas locales');}
+}
+
+// ── DÍAS HÁBILES ──────────────────────────────────────────────────────────
+function addBizDays(from,days){
+  let d=new Date(from);let n=0;
+  while(n<days){
+    d.setDate(d.getDate()+1);
+    const iso=d.toISOString().slice(0,10),dow=d.getDay();
+    if(dow!==0&&dow!==6&&!FERIADOS.includes(iso))n++;
+  }
+  return d;
+}
+function fmtDate(ts){
+  const d=new Date(ts);
+  return d.toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'});
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function totalSteps(tpl){return tpl.sections.reduce((a,s)=>a+s.steps.length,0);}
+function doneCount(inst){return Object.values(inst.stepStatus||{}).filter(s=>s.status==='done'||s.status==='skip').length;}
+function pendCount(inst){return Object.values(inst.stepStatus||{}).filter(s=>s.status==='pending').length;}
+function overdueCount(inst){const now=Date.now();return Object.values(inst.stepStatus||{}).filter(s=>s.status==='pending'&&s.snoozeUntil&&s.snoozeUntil<now).length;}
+function allOverdue(){return shared.filter(i=>!i.completed).reduce((a,i)=>a+overdueCount(i),0);}
+
+// ── USER ──────────────────────────────────────────────────────────────────
+function showUserModal(force){
+  if(!force&&APP.user)document.getElementById('user-name-input').value=APP.user.name||'';
+  document.getElementById('user-modal').classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function saveUser(){
+  const name=document.getElementById('user-name-input').value.trim();
+  if(!name)return;
+  APP.user={id:'u_'+name.toLowerCase().replace(/\s/g,'_'),name};
+  saveUserLocal();
+  updateUserPill();
+  closeModal('user-modal');
+  renderAll();
+  toast('Hola, '+name+'!');
+}
+function updateUserPill(){
+  document.getElementById('user-pill').textContent=APP.user?APP.user.name:'Identificate';
+}
+
+// ── RENDER ALL ─────────────────────────────────────────────────────────────
+function renderAll(){renderHome();renderActive();renderReminders();renderPrev();updateTopbar();}
+
+function updateTopbar(){
+  const active=shared.filter(i=>!i.completed).length;
+  document.getElementById('topbar-sub').textContent=active>0?`${active} proceso${active>1?'s':''} en curso`:'Gestión de checklists';
+  const od=allOverdue();
+  const btn=document.getElementById('bnav-reminders');
+  btn.innerHTML=`<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>${od>0?`<span class="bnav-badge">${od}</span>`:''}Avisos`;
+}
+
+function checkOverdueBanner(){
+  const od=allOverdue();
+  const existing=document.getElementById('overdue-banner');
+  if(existing)existing.remove();
+  if(od>0){
+    const b=document.createElement('div');
+    b.id='overdue-banner';b.className='overdue-banner';
+    b.innerHTML=`<span>⚠ Tenés ${od} paso${od>1?'s':''} vencido${od>1?'s':''}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>`;
+    b.onclick=()=>showTab('reminders');
+    const homeScreen=document.getElementById('screen-home');
+    const sheetStatus=homeScreen.querySelector('.sheet-status');
+    homeScreen.insertBefore(b,sheetStatus.nextSibling);
+  }
+}
+
+// ── HOME ───────────────────────────────────────────────────────────────────
+function renderHome(){
+  const el=document.getElementById('home-content');
+  const tpls=APP.templates;
+  if(!tpls||!Object.keys(tpls).length)return;
+  const cnt={};shared.filter(i=>!i.completed).forEach(i=>{cnt[i.template]=(cnt[i.template]||0)+1;});
+  let html='<div class="section-label">Plantillas de proceso</div>';
+  html+=Object.entries(tpls).map(([k,t])=>{
+    const c=cnt[k]||0;
+    return`<div class="card" onclick="startNew('${k}')">
+      <div class="card-icon" style="background:${t.color}">${t.icon}</div>
+      <div class="card-body"><div class="card-title">${t.label}</div><div class="card-sub">${totalSteps(t)} pasos · ${t.sections.length} secciones</div></div>
+      ${c>0?`<span class="badge badge-accent">${c} activo${c>1?'s':''}</span>`:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>'}
+    </div>`;
+  }).join('');
+  el.innerHTML=html;
+  checkOverdueBanner();
+}
+
+// ── ACTIVE ─────────────────────────────────────────────────────────────────
+function renderActive(){
+  const el=document.getElementById('active-content');
+  const active=shared.filter(i=>!i.completed);
+  if(!active.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><p>No hay checklists en curso.<br>Elegí un proceso en "Procesos" para comenzar.</p></div>`;
+    return;
+  }
+  const totalPend=active.reduce((a,i)=>a+pendCount(i),0);
+  const totalOd=active.reduce((a,i)=>a+overdueCount(i),0);
+  let html=`<div class="stats-bar">
+    <div class="stat-box"><div class="stat-num">${active.length}</div><div class="stat-lbl">En curso</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--yellow)">${totalPend}</div><div class="stat-lbl">Pendientes</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--red)">${totalOd}</div><div class="stat-lbl">Vencidos</div></div>
+  </div>`;
+  html+='<div class="section-label">En curso</div>';
+  html+=active.map(instCard).join('');
+  el.innerHTML=html;
+}
+
+function instCard(inst){
+  const tpl=APP.templates[inst.template];if(!tpl)return'';
+  const total=totalSteps(tpl),done=doneCount(inst),pct=total>0?Math.round(done/total*100):0;
+  const pend=pendCount(inst),od=overdueCount(inst);
+  const badge=inst.completed?`<span class="badge badge-green">✓ Listo</span>`:od>0?`<span class="badge badge-red">⚠ ${od}</span>`:pend>0?`<span class="badge badge-yellow">${pend} pend.</span>`:`<span class="badge badge-gray">${pct}%</span>`;
+  const who=inst.createdBy?` · <span style="color:var(--text3)">${inst.createdBy}</span>`:'';
+  // partes chips
+  let partesHtml='';
+  if(inst.vendedores&&inst.vendedores.filter(v=>v).length){
+    partesHtml+=inst.vendedores.filter(v=>v).map(v=>`<span class="parte-chip v">V: ${v}</span>`).join('');
+  }
+  if(inst.compradores&&inst.compradores.filter(c=>c).length){
+    partesHtml+=inst.compradores.filter(c=>c).map(c=>`<span class="parte-chip c">C: ${c}</span>`).join('');
+  }
+  return`<div class="card" onclick="openInst('${inst.id}')">
+    <div class="card-icon" style="background:${tpl.color}">${tpl.icon}</div>
+    <div class="card-body">
+      <div class="card-title">${inst.name}</div>
+      <div class="card-sub">${tpl.label} · ${done}/${total}${who}</div>
+      ${partesHtml?`<div class="partes-display" style="margin-top:6px">${partesHtml}</div>`:''}
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${tpl.accent}"></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">${badge}</div>
+  </div>`;
+}
+
+// ── PREV ────────────────────────────────────────────────────────────────────
+function renderPrev(){
+  const el=document.getElementById('prev-content');
+  const done=shared.filter(i=>i.completed);
+  if(!done.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">📁</div><p>Acá aparecen los procesos completados.</p></div>`;
+    return;
+  }
+  let html=`<div class="section-label">Procesos anteriores (${done.length})</div>`;
+  html+=done.map(inst=>{
+    const tpl=APP.templates[inst.template];if(!tpl)return'';
+    const date=new Date(inst.completedAt||inst.createdAt).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
+    return`<div class="card">
+      <div class="card-icon" style="background:${tpl.color};opacity:.6">${tpl.icon}</div>
+      <div class="card-body">
+        <div class="card-title" style="color:var(--text2)">${inst.name}</div>
+        <div class="card-sub">${tpl.label} · completado ${date}</div>
+      </div>
+      <span class="badge badge-green">✓</span>
+    </div>`;
+  }).join('');
+  el.innerHTML=html;
+}
+
+// ── REMINDERS ──────────────────────────────────────────────────────────────
+function renderReminders(){
+  const el=document.getElementById('reminders-content');
+  const now=Date.now();let overdue=[],upcoming=[];
+  shared.filter(i=>!i.completed).forEach(inst=>{
+    const tpl=APP.templates[inst.template];if(!tpl)return;
+    tpl.sections.forEach(sec=>{
+      sec.steps.forEach((step,si)=>{
+        const key=`${sec.label}__${si}`;
+        const st=(inst.stepStatus||{})[key];
+        if(st&&st.status==='pending'&&st.snoozeUntil){
+          const item={inst,step,snoozeUntil:st.snoozeUntil,key};
+          st.snoozeUntil<=now?overdue.push(item):upcoming.push(item);
+        }
+      });
+    });
+  });
+  overdue.sort((a,b)=>a.snoozeUntil-b.snoozeUntil);
+  upcoming.sort((a,b)=>a.snoozeUntil-b.snoozeUntil);
+  if(!overdue.length&&!upcoming.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">🔔</div><p>No hay recordatorios activos.<br>Usá "Reprogramar" en cualquier paso para crear uno.</p></div>`;
+    return;
+  }
+  let html='';
+  if(overdue.length){
+    html+=`<div class="section-label" style="color:var(--red)">⚠ Vencidos (${overdue.length})</div>`;
+    html+=overdue.map(r=>`<div class="reminder-item" onclick="openInst('${r.inst.id}')">
+      <div class="reminder-dot" style="background:var(--red)"></div>
+      <div class="reminder-body"><div class="reminder-prop">${r.inst.name}</div><div class="reminder-step">${r.step}</div><div class="reminder-when" style="color:var(--red)">Venció ${fmtDate(r.snoozeUntil)}</div></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>
+    </div>`).join('');
+  }
+  if(upcoming.length){
+    html+=`<div class="section-label">Próximos (${upcoming.length})</div>`;
+    html+=upcoming.map(r=>`<div class="reminder-item" onclick="openInst('${r.inst.id}')">
+      <div class="reminder-dot" style="background:var(--yellow)"></div>
+      <div class="reminder-body"><div class="reminder-prop">${r.inst.name}</div><div class="reminder-step">${r.step}</div><div class="reminder-when" style="color:var(--yellow)">${fmtDate(r.snoozeUntil)}</div></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>
+    </div>`).join('');
+  }
+  el.innerHTML=html;
+}
+
+// ── NEW INSTANCE ────────────────────────────────────────────────────────────
+function startNew(key){
+  APP.prevTab='home';
+  const tpl=APP.templates[key];
+  document.getElementById('new-form-content').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;padding:4px 0 20px">
+      <div style="font-size:32px">${tpl.icon}</div>
+      <div><div style="font-size:18px;font-weight:700">${tpl.label}</div><div style="font-size:12px;color:var(--text2)">${totalSteps(tpl)} pasos · ${tpl.sections.length} secciones</div></div>
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">Nombre de la propiedad / operación *</label>
+      <input type="text" id="ni-name" placeholder="Ej: Viamonte 1234 piso 3A" autofocus>
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">Observaciones (opcional)</label>
+      <input type="text" id="ni-obs" placeholder="Ej: urgente, a referendum...">
+    </div>
+    <div class="partes-block">
+      <div class="partes-title">Vendedores</div>
+      <div id="vendedores-list"></div>
+      <button class="add-parte-btn" onclick="addParte('vendedores')">+ Agregar vendedor</button>
+    </div>
+    <div class="partes-block">
+      <div class="partes-title">Compradores</div>
+      <div id="compradores-list"></div>
+      <button class="add-parte-btn" onclick="addParte('compradores')">+ Agregar comprador</button>
+    </div>
+    <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="createInst('${key}')">Crear checklist</button>
+  `;
+  addParte('vendedores');addParte('compradores');
+  showScreen('new');
+}
+
+let parteCounters={vendedores:0,compradores:0};
+function addParte(tipo){
+  parteCounters[tipo]++;
+  const id=`${tipo}_${parteCounters[tipo]}`;
+  const div=document.createElement('div');
+  div.className='parte-row';div.id='row_'+id;
+  div.innerHTML=`<input type="text" id="${id}" placeholder="${tipo==='vendedores'?'Nombre del vendedor':'Nombre del comprador'}"><button class="btn btn-sm parte-row" onclick="removeParte('${id}')" style="width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0">✕</button>`;
+  document.getElementById(tipo+'-list').appendChild(div);
+}
+function removeParte(id){const r=document.getElementById('row_'+id);if(r)r.remove();}
+function getPartes(tipo){
+  return Array.from(document.getElementById(tipo+'-list').querySelectorAll('input')).map(i=>i.value.trim()).filter(Boolean);
+}
+
+async function createInst(key){
+  const name=document.getElementById('ni-name').value.trim();
+  if(!name){document.getElementById('ni-name').focus();toast('Ingresá el nombre de la propiedad');return;}
+  const obs=document.getElementById('ni-obs').value.trim();
+  const vendedores=getPartes('vendedores');
+  const compradores=getPartes('compradores');
+  const inst={
+    id:'i_'+Date.now(),template:key,name,obs,vendedores,compradores,
+    createdAt:Date.now(),createdBy:APP.user?.name||'?',
+    completed:false,stepStatus:{}
+  };
+  shared.unshift(inst);
+  await saveShared();renderAll();openInst(inst.id);
+}
+
+// ── CHECKLIST ──────────────────────────────────────────────────────────────
+function openInst(id){
+  APP.currentInstId=id;
+  APP.prevTab=document.querySelector('.bnav-btn.active')?.id?.replace('bnav-','')||'active';
+  renderCL(id);showScreen('checklist');
+}
+
+function renderCL(id){
+  const inst=shared.find(i=>i.id===id);if(!inst)return;
+  const tpl=APP.templates[inst.template];if(!tpl)return;
+  const total=totalSteps(tpl),done=doneCount(inst),pct=total>0?Math.round(done/total*100):0,pend=pendCount(inst);
+  const badgeHtml=inst.completed?`<span class="badge badge-green">✓ Completado</span>`:pend>0?`<span class="badge badge-yellow">${pend} pendiente${pend>1?'s':''}</span>`:'';
+  // partes chips in header
+  let partesHtml='';
+  if(inst.vendedores?.filter(v=>v).length||inst.compradores?.filter(c=>c).length){
+    partesHtml=`<div class="partes-display" style="margin-top:8px">
+      ${(inst.vendedores||[]).filter(v=>v).map(v=>`<span class="parte-chip v">V: ${v}</span>`).join('')}
+      ${(inst.compradores||[]).filter(c=>c).map(c=>`<span class="parte-chip c">C: ${c}</span>`).join('')}
+    </div>`;
+  }
+  let html=`<div class="cl-header">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <span style="font-size:28px">${tpl.icon}</span>
+      <div><div class="cl-header-title">${inst.name}</div><div class="cl-header-sub">${tpl.label}${inst.obs?' · '+inst.obs:''} · por ${inst.createdBy||'?'}</div></div>
+    </div>
+    ${partesHtml}
+    <div class="prog-bar" style="height:5px;margin-top:12px"><div class="prog-fill" style="width:${pct}%;background:${tpl.accent}"></div></div>
+    <div class="cl-stats">
+      <span style="font-size:12px;color:var(--text2)">${done} de ${total} pasos</span>
+      ${badgeHtml}
+      ${!inst.completed?`<button class="btn btn-sm" onclick="markComplete('${id}')" style="margin-left:auto">Marcar completo</button>`:''}
+    </div>
+  </div>`;
+  let num=1;
+  html+=tpl.sections.map(sec=>{
+    const sh=sec.steps.map((step,si)=>{
+      const key=`${sec.label}__${si}`;
+      const st=(inst.stepStatus||{})[key]||{};
+      const status=st.status||'none';
+      const spid=`sp_${id.slice(-6)}_${sec.label.replace(/\W/g,'').slice(0,8)}_${si}`;
+      const snoozeTag=st.snoozeUntil?`<div style="padding:0 14px 6px 48px"><span style="font-size:11px;color:${st.snoozeUntil<Date.now()?'var(--red)':'var(--yellow)'}">⏰ ${st.snoozeUntil<Date.now()?'Vencido — ':''}${fmtDate(st.snoozeUntil)}</span></div>`:'';
+      const n=num++;
+      const ek=key.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return`<div class="step-item ${status}" id="${spid}_wrap">
+        <div class="step-main">
+          <div class="step-num ${status}">${status==='done'?'✓':status==='skip'?'—':n}</div>
+          <div class="step-text${status==='done'?' done':''}">${step}</div>
+        </div>
+        ${snoozeTag}
+        <div class="step-actions">
+          <button class="step-act-btn ${status==='done'?'active-done':''}" onclick="setStep('${id}','${ek}','done')">✓ Hecho</button>
+          <button class="step-act-btn ${status==='pending'?'active-pend':''}" onclick="toggleSnooze('${spid}')">⏰ Reprogramar</button>
+          <button class="step-act-btn ${status==='skip'?'active-skip':''}" onclick="setStep('${id}','${ek}','skip')">— No aplica</button>
+        </div>
+        <div class="snooze-panel" id="${spid}">
+          <div class="snooze-title">¿Cuándo volvés a este paso?</div>
+          <div class="snooze-input-wrap">
+            <input type="number" min="1" max="90" value="${st.snoozeDays||3}" id="${spid}_d" oninput="updatePreview('${spid}')">
+            <span>días hábiles</span>
+          </div>
+          <div class="snooze-presets">
+            <button class="snooze-preset" onclick="setPreset('${spid}',1)">Mañana</button>
+            <button class="snooze-preset" onclick="setPreset('${spid}',3)">3 días</button>
+            <button class="snooze-preset" onclick="setPreset('${spid}',5)">1 semana</button>
+            <button class="snooze-preset" onclick="setPreset('${spid}',10)">2 semanas</button>
+            <button class="snooze-preset" onclick="setPreset('${spid}',22)">1 mes</button>
+          </div>
+          <div class="snooze-date-preview" id="${spid}_p"></div>
+          <button class="btn btn-primary btn-sm" onclick="confirmSnooze('${id}','${ek}','${spid}')">Confirmar recordatorio</button>
+        </div>
+        <div class="step-note-area">
+          <input type="text" placeholder="Nota..." value="${(st.note||'').replace(/"/g,'&quot;')}" onchange="setNote('${id}','${ek}',this.value)">
+        </div>
+      </div>`;
+    }).join('');
+    return`<div class="sec-group"><div class="sec-title">${sec.label}</div>${sh}</div>`;
+  }).join('');
+  document.getElementById('cl-content').innerHTML=html;
+  tpl.sections.forEach(sec=>sec.steps.forEach((_,si)=>{
+    const spid=`sp_${id.slice(-6)}_${sec.label.replace(/\W/g,'').slice(0,8)}_${si}`;
+    updatePreview(spid);
+  }));
+}
+
+function toggleSnooze(spid){
+  const p=document.getElementById(spid);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.snooze-panel.open').forEach(e=>e.classList.remove('open'));
+  if(!open){p.classList.add('open');updatePreview(spid);}
+}
+function setPreset(spid,days){const i=document.getElementById(spid+'_d');if(i){i.value=days;updatePreview(spid);}}
+function updatePreview(spid){
+  const i=document.getElementById(spid+'_d');const p=document.getElementById(spid+'_p');
+  if(!i||!p)return;
+  const days=parseInt(i.value)||1;
+  const t=addBizDays(new Date(),days);
+  const dow=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][t.getDay()];
+  p.textContent=`→ ${dow} ${t.getDate()}/${t.getMonth()+1}/${t.getFullYear()}`;
+}
+
+async function confirmSnooze(instId,key,spid){
+  const i=document.getElementById(spid+'_d');
+  const days=parseInt(i?.value)||3;
+  const until=addBizDays(new Date(),days).getTime();
+  const inst=shared.find(i=>i.id===instId);
+  if(!inst.stepStatus)inst.stepStatus={};
+  inst.stepStatus[key]={...(inst.stepStatus[key]||{}),status:'pending',snoozeUntil:until,snoozeDays:days};
+  await saveShared();
+  document.getElementById(spid)?.classList.remove('open');
+  toast('Recordatorio: '+fmtDate(until));
+  renderCL(instId);renderActive();renderReminders();updateTopbar();checkOverdueBanner();
+}
+
+async function setStep(instId,key,status){
+  const inst=shared.find(i=>i.id===instId);
+  if(!inst.stepStatus)inst.stepStatus={};
+  const cur=inst.stepStatus[key]||{};
+  const ns=cur.status===status?'none':status;
+  inst.stepStatus[key]={...cur,status:ns};
+  if(ns==='done'){inst.stepStatus[key].snoozeUntil=null;inst.stepStatus[key].snoozeDays=null;}
+  checkCompletion(inst);
+  await saveShared();
+  renderCL(instId);renderActive();renderReminders();updateTopbar();checkOverdueBanner();
+}
+
+async function setNote(instId,key,note){
+  const inst=shared.find(i=>i.id===instId);
+  if(!inst.stepStatus)inst.stepStatus={};
+  inst.stepStatus[key]={...(inst.stepStatus[key]||{}),note};
+  await saveShared();
+}
+
+async function markComplete(instId){
+  const inst=shared.find(i=>i.id===instId);
+  inst.completed=true;inst.completedAt=Date.now();
+  await saveShared();
+  toast('¡Proceso completado! Pasó a "Anteriores".');
+  renderCL(instId);renderAll();
+}
+
+function checkCompletion(inst){
+  const tpl=APP.templates[inst.template];if(!tpl)return;
+  if(doneCount(inst)>=totalSteps(tpl)){inst.completed=true;inst.completedAt=Date.now();}
+}
+
+// ── NAV ────────────────────────────────────────────────────────────────────
+function showTab(tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+tab).classList.add('active');
+  document.getElementById('bnav-'+tab).classList.add('active');
+  if(tab==='active')renderActive();
+  if(tab==='reminders')renderReminders();
+  if(tab==='prev')renderPrev();
+}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');}
+function goBack(){renderActive();showTab(APP.prevTab||'home');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+// ── EMBEDDED TEMPLATES ─────────────────────────────────────────────────────
+function getEmbedded(){return{
+  captacion:{...META.captacion,key:'captacion',sections:[
+    {label:'Prelisting',steps:['Subir a Instagram y Whatsapp foto/video de "hoy visitamos"','Llevar hoja de Prelisting y completar','Enviar hoja completa de "Prelisting" a Lu — ¿Fer puso horario de fotos? y M2?','Cargar información de "Prelisting" en nueva hoja de Excel de "ACM"','Hacer ACM','Cargar hoja de estadísticas de ACM','Entregar ACM (cargar OKR) + Agendar 1 semana después ver cómo fue','Agregar al cliente a la Base, ver si hubo referido y accionar']},
+    {label:'Captación',steps:['Pedir DNI + Escritura + Mails — Guardar en carpeta "Propiedades" en Drive','¿Es apto crédito? ¿Tiene planos? Calendarizar recordatorios semanales','Anotar cumpleaños en la Base','Hacer autorización (calculando cuándo estarían las fotos)','Agendar fecha para las fotos','Llenar Excel de estadísticas de ACM (precio de ACM vs. de Autorización)','Crear y completar el Excel de "Reportes" + Índice','Crear y completar el Excel de "Propiedades"','Agregar al calendario recordatorios una semana antes del vencimiento','Pedir redes sociales a los clientes','Ir armando publicación previo a día de fotos + Contactar al cliente para datos faltantes']},
+    {label:'Fotos',steps:['¿Hacemos video? Para reel y/o historia — Armar guión','¿Ponemos cartel? ¿Qué tamaño? ¿Tenemos stock?','Tomar medida de los ambientes + Ir haciendo plano','Descargar las fotos/video del fotógrafo en el Drive','¿Está el plano hecho? Guardar en Drive junto con fotos y cargar en RedRemax','Anotar en OKR como "Captación" (una vez publicada)','Enviar link a cliente + Referidor (si lo hay)']},
+    {label:'Difusión entre colegas',steps:['Averiguar inmobiliarias de la zona + oficinas de Remax y ofrecer la propiedad','Consultar si tienen propiedades similares para ofrecer a posibles compradores']},
+    {label:'Promoción digital',steps:['Historia con Fer de "Hoy estamos en…" mostrando puntos destacados','Definir si se publicará en historias, feed o reels + Agendarme hacer CANVA','Agregar la propiedad al catálogo de WhatsApp Business','Compartir ficha resumida en grupos de WhatsApp de colegas','Definir si haría un video mostrando la propiedad + Agendar y guionar','Evaluar si conviene promocionar la publicación','¿Subir la propiedad como "Superdestacado"?']},
+    {label:'Promoción local',steps:['Preparar y repartir carta a vecinos: "Puse a la venta mi propiedad en la cuadra"','Preparar y repartir carta a vecinos: "Vendí en tu barrio y tenemos interesados"','¿Hay encargado? Conversar con él, dejar tarjeta']}
+  ]},
+  reserva:{...META.reserva,key:'reserva',sections:[
+    {label:'En reserva',steps:['Redactar Reserva + Recibo de Reserva','¿Es a referéndum de la compra o venta de otra propiedad?','¿Se requiere reubicación de propietarios? ¿Antes/Después?','¿Se hace escritura en simultáneo?']},
+    {label:'Una vez conformada la reserva',steps:['Calendarizar fecha de finalización de reserva','Redactar Aceptación + Notificación','Comentar reserva a Referidor (si lo hay)','Cargar montos de facturación estimados en hoja "Cierres"','Pedir informes de Dominio e Inhibición — Calendarizar posible entrega','Poner fecha para el Refuerzo (una vez que tenga los informes)','Definir si se realiza: Escritura / Boleto Compra-Venta','¿Se escritura al 100% o menos?','¿Se necesita comodato? ¿Cuánto tiempo? ¿Días para la mudanza?','P/Compradora: ¿Tiene escribano?','¿Se requiere agrimensor para el estado parcelario?','¿Tienen mudanzero?','¿Hay cartel? ¿Ponemos franja de "Reservado" o retiramos?','Poner como "Reservada" en Red Remax','¿Propiedad en Superdestacados? Reemplazar','Anotar en OKR','En redes: foto de Reserva, historia "Reservada", sacar del catálogo Wpp']},
+    {label:'Con escribanía',steps:['Solicitar datos de escribanía','Contactar a la escribanía (usar borrador de email)','Asegurarnos que escribanía tenga todos los datos de las partes','Pedir documentación a cliente para la escribanía','Definir monto de escritura, confirmar con escribana','Definir lugar de firma','Averiguar a nombre de quién van las facturas','Avisar dólares cara grande','Analizar regalos a clientes y referidor, llaveros, carta, etc.']}
+  ]},
+  escrituracion:{...META.escrituracion,key:'escrituracion',sections:[
+    {label:'Definiciones iniciales',steps:['Confirmar tipo de pago: Crédito, Transferencia y/o Efectivo (recordar dólar cara grande)','¿Hay reubicación? Escritura en simultáneo: ¿Antes/Después?','Confirmar con las partes el monto de escrituración']},
+    {label:'7 días antes',steps:['Pensar y comprar regalos','Escribir tarjetas','Preparar QR y llavero','¿Hay referidor? Comentar fecha + ¿Compramos regalo? ¿Pagamos referido?']},
+    {label:'3 días antes',steps:['Avisar a Fran fecha de firma','Completar Excel "Facturación"','Comunicar a los clientes los montos de comisión correspondientes','Hacer facturas','Pedir facturas a Administración','Guardar facturas en la carpeta Drive de la propiedad','Imprimir y llenar UIF (1 y 5 sobre c/parte + 4 en caso de colega interviniente)','Armado carpeta Fer: llenado de hoja física + UIF en blanco','Armado carpeta clientes: UIF llenadas y facturas','Pasar a buscar USD de la reserva']},
+    {label:'1 día antes',steps:['Enviar mensaje prediseñado por WhatsApp a las partes con recordatorio completo','Armar posteo de "Vendimos" para redes (mes y año)']},
+    {label:'Durante / Post escrituración',steps:['Sacar fotos y/o video del momento con el cliente','Redes: historia en escrituración, campanazo, "Vendida", modificar historias destacadas','Recordar pedir: referidos, opinión en Google, gastos de escribanía','Guardar fotos en Drive','Cambiar estado en Red de Remax','Agendar: mensaje 1 día después, 30 días después, mesiversario y aniversario','¿Hubo agente implicado? Sumar a Base de Agentes','¿Planillas completas? Confirmar montos con oficina','En Drive mover carpeta de la propiedad a "Antiguos"']}
+  ]},
+  referido:{...META.referido,key:'referido',sections:[
+    {label:'Registro inicial',steps:['Cargar en OKR']},
+    {label:'Sobre el referidor',steps:['Verificar si ya está registrado en la "Base de Relaciones"','Actualizar su categoría','Agregar al referido en columna correspondiente','Hacerle un regalo y visitar + Anotar en la base el regalo','Mantenerlo al tanto sobre avances, calendarizar próximos contactos']},
+    {label:'Sobre el referido',steps:['Cargar en la "Base de Relaciones" (vincular con referidor)','Cargar hoja "Referidos" (en Team Bolten) — Revisión semanal','Registrar información obtenida post contacto en la "Base"']}
+  ]},
+  modificacion:{...META.modificacion,key:'modificacion',sections:[
+    {label:'Modificación de valor',steps:['Modificar en Red Remax','Anotar en Reporte','Hacer historia para Instagram de BAJA DE VALOR + Destacar','Modificar en Catálogo de Whatsapp','Mandar mensaje a todos los interesados que consultaron']},
+    {label:'Baja de propiedad',steps:['Modificar en Red Remax','Anotar en Reporte','Eliminar del Catálogo Whatsapp','Eliminar de Historias Destacadas de Instagram + Feed si se subió']}
+  ]}
+};}
+
+init();
+</script>
+</body>
+</html>
